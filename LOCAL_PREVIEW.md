@@ -5,6 +5,11 @@ running GitHub Actions. It records the actual build interval, source commits,
 package digests and local verification. It does not claim a hosted attestation
 or grant permission to upgrade a node.
 
+Requirements: Python >= 3.12 (the scripts use `hashlib.file_digest` and tar
+extraction with `filter="data"`; older interpreters fail at run time) and
+PowerShell 7 (`pwsh`) for the source-lock scanner. 运行要求：Python >= 3.12 与
+PowerShell 7（`pwsh`）。
+
 Use a clean Linux control checkout and clean source checkouts matching the build
 receipt. The private request file follows `tden:node-local-preview-request:v1`
 in `scripts/local_candidate_metadata.py`; it contains local paths and must stay

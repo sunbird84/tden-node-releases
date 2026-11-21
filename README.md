@@ -58,6 +58,8 @@ The existing single-subject archive attestation is unchanged. A **separate GitHu
 
 Legacy candidates without the new attestation step remain on the v1 component path. A new runtime build cannot omit its description or fall back to legacy provenance. These checks do not create SPDX, offline release/DAO signatures, TUF targets or deployment acceptance, and do not authorize stable promotion.
 
+Requirements: Python >= 3.12 and PowerShell 7 (`pwsh`) on `PATH`. The scripts use `hashlib.file_digest` (3.11+) and tar extraction with `filter="data"` (3.12+); an older interpreter imports them but fails at run time. The source-lock checks and their tests run the Deploy PowerShell scanner through `pwsh`. On macOS, `/var` is a symlink to `/private/var`, so run the tests with a resolved temporary directory, for example `TMPDIR="$(cd "$TMPDIR" && pwd -P)/"`; otherwise path-containment checks fail. 运行要求：Python >= 3.12，`PATH` 中有 PowerShell 7（`pwsh`）；macOS 上请把 `TMPDIR` 设为解析后的真实路径。
+
 Local regression checks: `python3 -B -m unittest discover -s scripts -p 'test_*.py' -v`. Receipt fixtures test binding rules only, not cryptographic verification. Actual GitHub verification requires the completed build and publish workflows.
 
 新包须包含可执行 helper、固定 profile 及完整清单绑定；原归档验签和旧 v1 组件通路保留。候选描述单独由 GitHub 验签，不代表离线 DAO 签名或整节点验收。最终接口和提交确认前不发起构建，不晋升 stable 或 TUF。
