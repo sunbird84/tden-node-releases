@@ -1,4 +1,9 @@
 """Stage the reviewed synthetic protocol vectors required by frozen source tests."""
+import sys
+
+if sys.version_info < (3, 12):
+    raise SystemExit("TDEN release tooling requires Python 3.12+; found %d.%d.%d" % sys.version_info[:3])
+
 import argparse
 import hashlib
 import json

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Fixed-host upload through an existing local curl. Credentials stay in pipes."""
+import sys
+
+if sys.version_info < (3, 12):
+    raise SystemExit("TDEN release tooling requires Python 3.12+; found %d.%d.%d" % sys.version_info[:3])
+
 import argparse
 import hashlib
 import json
@@ -7,7 +12,6 @@ import os
 import re
 import stat
 import subprocess
-import sys
 
 NAMES = {"candidate-build.json", "tden-node-linux-amd64.tar.gz", "tden-node-linux-amd64.tar.gz.sha256"}
 PROTOCOL = "tden:local-preview-curl-upload:v1"

@@ -5,10 +5,20 @@ running GitHub Actions. It records the actual build interval, source commits,
 package digests and local verification. It does not claim a hosted attestation
 or grant permission to upgrade a node.
 
-Requirements: Python >= 3.12 (the scripts use `hashlib.file_digest` and tar
-extraction with `filter="data"`; older interpreters fail at run time) and
-PowerShell 7 (`pwsh`) for the source-lock scanner. 运行要求：Python >= 3.12 与
+Requirements: Python >= 3.12 and PowerShell 7 (`pwsh`) for the source-lock
+scanner. The scripts use `hashlib.file_digest` (3.11+) and tar extraction
+filters (PEP 706: 3.12, or a 3.8.17 / 3.9.17 / 3.10.12 / 3.11.4+ security
+release); 3.12 is the supported minimum, and every entry script exits with
+code 1 and names it on an older interpreter. 运行要求：Python >= 3.12 与
 PowerShell 7（`pwsh`）。
+
+The descriptor records `verification_code_sha256` for
+`local_candidate_metadata.py` and `candidate_metadata.py` from the control
+checkout, and the verifier refuses to run when the executing copies differ
+from it (`executing verifier differs from pinned clean source`). Any change to
+those scripts, such as the Python version guard, therefore needs a request
+that names the new control commit; reverifying with an older control commit
+fails closed. 这两个脚本有任何改动后，本地预览请求必须改用新的 control 提交。
 
 Use a clean Linux control checkout and clean source checkouts matching the build
 receipt. The private request file follows `tden:node-local-preview-request:v1`

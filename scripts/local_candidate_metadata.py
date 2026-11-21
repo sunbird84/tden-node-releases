@@ -3,6 +3,10 @@
 The public candidate-build:v1 package fields remain compatible with Native.
 This is a local observation, not a hosted attestation or release authorization.
 """
+import sys
+
+if sys.version_info < (3, 12):
+    raise SystemExit("TDEN release tooling requires Python 3.12+; found %d.%d.%d" % sys.version_info[:3])
 
 import argparse
 import datetime as dt
@@ -14,7 +18,6 @@ from pathlib import Path
 import re
 import stat
 import subprocess
-import sys
 import tarfile
 
 # -I intentionally removes the script directory. Import only this fixed sibling.

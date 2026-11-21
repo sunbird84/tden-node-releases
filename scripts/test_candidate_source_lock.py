@@ -1,5 +1,7 @@
 import copy
+import os
 from pathlib import Path
+import shutil
 import subprocess
 from types import SimpleNamespace
 import unittest
@@ -8,6 +10,28 @@ from unittest.mock import patch
 import candidate_metadata as candidate
 import check_candidate_source_lock as lock
 import test_candidate_metadata as fixtures
+
+SCANNER = Path("node-installer/assert-release-isolation.ps1")
+
+
+def require_scanner(testcase, deploy_source):
+    """Skip locally without pwsh or the Deploy scanner; TDEN_REQUIRE_PWSH=1 makes it a failure.
+
+    The hosted workflow sets TDEN_REQUIRE_PWSH=1, so a missing prerequisite there fails
+    instead of silently skipping the real-scanner tests.
+    本机缺 pwsh 或 Deploy 扫描器时跳过；设置 TDEN_REQUIRE_PWSH=1（CI）时改为失败。
+    """
+    missing = []
+    if shutil.which("pwsh") is None:
+        missing.append("PowerShell 7 (pwsh) on PATH")
+    if not (Path(deploy_source) / SCANNER).is_file():
+        missing.append(f"Deploy scanner {Path(deploy_source) / SCANNER}")
+    if not missing:
+        return
+    message = "real release-isolation scanner unavailable: " + "; ".join(missing)
+    if os.environ.get("TDEN_REQUIRE_PWSH") == "1":
+        testcase.fail(message + " (TDEN_REQUIRE_PWSH=1)")
+    testcase.skipTest(message + "; set TDEN_REQUIRE_PWSH=1 to make this a failure")
 
 
 class CandidateSourceLockTests(unittest.TestCase):
@@ -130,6 +154,7 @@ class CandidateSourceLockTests(unittest.TestCase):
 
     def test_manifested_synthetic_identity_and_runtime_hooks_fail_existing_scanner(self):
         # Real existing scanner, synthetic archive fixtures, no archived program execution.
+        require_scanner(self, self.args.deploy_source)
         for marker in (b"tden.local.e2e.synthetic", b"TDEN_ENABLE_TEST_TOKEN_ISSUANCE", "TDEN_TEST_HARNESS".encode("utf-16-le")):
             with self.subTest(marker=marker):
                 self.fixture.files["tden-gateway"] = marker
@@ -140,6 +165,7 @@ class CandidateSourceLockTests(unittest.TestCase):
                         lock.scan_isolation(self.fixture.root / candidate.ARCHIVE, self.args.deploy_source, self.args.deploy_commit)
 
     def test_clean_archive_passes_existing_scanner(self):
+        require_scanner(self, self.args.deploy_source)
         with patch.object(lock.subprocess, "check_output", side_effect=[self.args.deploy_commit, ""]):
             lock.scan_isolation(self.fixture.root / candidate.ARCHIVE, self.args.deploy_source, self.args.deploy_commit)
 

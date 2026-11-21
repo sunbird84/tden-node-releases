@@ -1,4 +1,8 @@
 """Validate original package bytes and describe them for a separate GH attestation."""
+import sys
+
+if sys.version_info < (3, 12):
+    raise SystemExit("TDEN release tooling requires Python 3.12+; found %d.%d.%d" % sys.version_info[:3])
 
 import argparse
 import hashlib

@@ -3,6 +3,10 @@
 Receipts must first be produced by the publisher's gh attestation verify commands.
 This local check does not cryptographically verify receipts or authorize stable.
 """
+import sys
+
+if sys.version_info < (3, 12):
+    raise SystemExit("TDEN release tooling requires Python 3.12+; found %d.%d.%d" % sys.version_info[:3])
 
 import argparse
 import os

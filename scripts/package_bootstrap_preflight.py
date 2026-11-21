@@ -1,4 +1,8 @@
 """Run the actual archived bootstrap binary against public signed bootstrap material."""
+import sys
+
+if sys.version_info < (3, 12):
+    raise SystemExit("TDEN release tooling requires Python 3.12+; found %d.%d.%d" % sys.version_info[:3])
 
 import argparse
 from pathlib import Path
