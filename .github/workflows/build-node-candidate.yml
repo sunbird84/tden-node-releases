@@ -118,13 +118,14 @@ jobs:
           set -euo pipefail
           python3 -m unittest discover -s scripts -p 'test_*.py' -v
           (cd source/tden-chain && go test ./...)
-          (cd source/tden-gateway && go test ./...)
+          # Gateway test overrides exist only under tden_testhooks (tden-gateway 09 N236); release builds never set it.
+          (cd source/tden-gateway && go test -tags tden_testhooks ./...)
           go run scripts/check-public-policy-contract.go -- source/tden-gateway/internal/nodesecurity/policy.go source/deploy/node-installer/install.sh
-          (cd source/tden-gateway && go test -c ./cmd/gateway -o /tmp/tden-gateway-receipts.test)
+          (cd source/tden-gateway && go test -tags tden_testhooks -c ./cmd/gateway -o /tmp/tden-gateway-receipts.test)
           sudo env TDEN_TEST_RECEIPT_PERMISSIONS=1 /tmp/tden-gateway-receipts.test -test.run '^TestReleaseReceipt' -test.v
-          (cd source/tden-gateway && go test -c ./cmd/node-service-config -o /tmp/tden-node-service-config.test)
+          (cd source/tden-gateway && go test -tags tden_testhooks -c ./cmd/node-service-config -o /tmp/tden-node-service-config.test)
           sudo /tmp/tden-node-service-config.test -test.run '^(TestReconcilePlanConsumesExactAuthorizationOnce|TestHandoffPermissionRetryDoesNotAdvanceGeneration)$' -test.v
-          (cd source/tden-gateway && go test -c ./cmd/node-public-handoff -o /tmp/tden-node-public-handoff.test)
+          (cd source/tden-gateway && go test -tags tden_testhooks -c ./cmd/node-public-handoff -o /tmp/tden-node-public-handoff.test)
           sudo /tmp/tden-node-public-handoff.test -test.run '^TestServiceMigrationHelperRequiresExactImmutablePolicyBinding$' -test.v
           bash -n source/deploy/node-installer/*.sh
           sudo env TDEN_TEST_SYSTEMD_SANDBOX=1 python3 source/deploy/node-installer/test-gateway-release-catalog.py
@@ -157,6 +158,25 @@ jobs:
             -Profile public `
             -Architecture amd64 `
             -Version '${{ inputs.version }}'
+
+      - name: Release binaries carry no test tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          checked=0
+          while IFS= read -r -d '' file; do
+            info=$(go version -m "$file" 2>/dev/null) || continue
+            checked=$((checked + 1))
+            if printf '%s\n' "$info" | grep -E '^[[:space:]]+build[[:space:]]+-tags=' | grep -q 'tden_testhooks'; then
+              echo "$file was built with the tden_testhooks test tag" >&2
+              exit 1
+            fi
+          done < <(find output/package -type f -print0)
+          if [ "$checked" -eq 0 ]; then
+            echo 'no Go binaries found in output/package' >&2
+            exit 1
+          fi
+          echo "checked $checked Go binaries: none was built with tden_testhooks"
 
       - name: Archive and describe candidate
         shell: bash
