@@ -143,6 +143,14 @@ jobs:
           pwsh -NoProfile -File source/deploy/node-installer/test-release-isolation.ps1
           pwsh -NoProfile -File source/deploy/node-installer/test-node-runtime-upgrade-contract.ps1
 
+      - name: N236 test-code gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Release code keeps nothing only tests use: scans linux/amd64 and darwin/arm64 and compares with
+          # tools/gate-allow.tsv and tools/keep.txt (tden-gateway 09 N236, tools/README.md "Gate").
+          bash source/tden-gateway/tools/gate.sh source/tden-gateway "$RUNNER_TEMP/n236-gate"
+
       - name: Build deterministic Linux package
         shell: pwsh
         run: |
