@@ -40,4 +40,4 @@ python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
 
 ## 许可证
 
-AGPL-3.0；详见仓库许可条款。© 2026 sunbird84。
+[GNU AGPL v3](LICENSE) · © 2026 sunbird84。

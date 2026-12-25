@@ -41,4 +41,4 @@ Receipt fixtures test binding rules only, not cryptographic verification. Full G
 
 ## License
 
-AGPL-3.0; see repository license terms. © 2026 sunbird84.
+[GNU AGPL v3](LICENSE) · © 2026 sunbird84.
