@@ -35,6 +35,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
+      - name: Validate workflow inputs
+        shell: bash
+        env:
+          INPUT_CHAIN_REF: ${{ inputs.chain_ref }}
+          INPUT_GATEWAY_REF: ${{ inputs.gateway_ref }}
+          INPUT_DEPLOY_REF: ${{ inputs.deploy_ref }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          for name in INPUT_CHAIN_REF INPUT_GATEWAY_REF INPUT_DEPLOY_REF; do
+            value="${!name}"
+            if [[ ! "$value" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "invalid $name: expected 40 lowercase hex characters" >&2
+              exit 1
+            fi
+          done
+          if [[ ! "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "invalid INPUT_VERSION: expected semantic version" >&2
+            exit 1
+          fi
+
       - name: Check out release repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
@@ -68,19 +89,23 @@ jobs:
       - name: Install Go toolchain
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
-          go-version: 1.26.7
+          go-version: '1.26.12'
           cache-dependency-path: |
             source/tden-chain/go.sum
             source/tden-gateway/go.sum
 
       - name: Verify source revisions are exact and clean
         shell: pwsh
+        env:
+          INPUT_CHAIN_REF: ${{ inputs.chain_ref }}
+          INPUT_GATEWAY_REF: ${{ inputs.gateway_ref }}
+          INPUT_DEPLOY_REF: ${{ inputs.deploy_ref }}
         run: |
           $ErrorActionPreference = 'Stop'
           $expected = @{
-            'source/tden-chain' = '${{ inputs.chain_ref }}'
-            'source/tden-gateway' = '${{ inputs.gateway_ref }}'
-            'source/deploy' = '${{ inputs.deploy_ref }}'
+            'source/tden-chain' = $env:INPUT_CHAIN_REF
+            'source/tden-gateway' = $env:INPUT_GATEWAY_REF
+            'source/deploy' = $env:INPUT_DEPLOY_REF
           }
           foreach ($entry in $expected.GetEnumerator()) {
             $head = (git -C $entry.Key rev-parse HEAD).Trim()
@@ -153,6 +178,8 @@ jobs:
 
       - name: Build deterministic Linux package
         shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Path output/package -Force | Out-Null
@@ -165,7 +192,7 @@ jobs:
             -LifecycleGatewayTrust source/deploy/node-installer/trust/lifecycle-gateway-trust.production.json `
             -Profile public `
             -Architecture amd64 `
-            -Version '${{ inputs.version }}'
+            -Version $env:INPUT_VERSION
 
       - name: Release binaries carry no test tags
         shell: bash

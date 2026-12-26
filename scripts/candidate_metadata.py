@@ -218,7 +218,7 @@ def inspect_archive(path, policy, version, runtime_required):
 
 def validate_helper_build(info, gateway_commit):
     require(info.get("Path") == "github.com/tden/tden-gateway/cmd/node-runtime-upgrade", "helper Go command path mismatch")
-    require(info.get("GoVersion") == "go1.26.7", "helper Go toolchain mismatch")
+    require(info.get("GoVersion") == "go1.26.12", "helper Go toolchain mismatch")
     settings = unique_object((item["Key"], item["Value"]) for item in info["Settings"])
     for key, value in {"GOOS": "linux", "GOARCH": "amd64", "CGO_ENABLED": "0", "vcs": "git", "vcs.revision": gateway_commit, "vcs.modified": "false"}.items():
         require(settings.get(key) == value, f"helper build metadata mismatch: {key}")

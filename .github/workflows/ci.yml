@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Run standalone Python tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python3 -B -m unittest \
+            test_acceptance_gate \
+            test_candidate_metadata \
+            test_package_bootstrap_preflight \
+            test_release_promotion \
+            test_audit_20261226_workflow_and_manifest \
+            -v
+
+      - name: Run source lock unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python3 -B -m unittest \
+            test_candidate_source_lock.CandidateSourceLockTests.test_exact_source_lock_and_existing_verifier_compose \
+            test_candidate_source_lock.CandidateSourceLockTests.test_consistent_attested_old_source_is_not_final_source \
+            test_candidate_source_lock.CandidateSourceLockTests.test_old_59_version_cannot_be_relabelled_60 \
+            test_candidate_source_lock.CandidateSourceLockTests.test_publisher_accepts_consistent_old_ref_but_final_lock_rejects_it \
+            test_candidate_source_lock.CandidateSourceLockTests.test_missing_description_receipt_fails_before_scan \
+            test_candidate_source_lock.CandidateSourceLockTests.test_archive_run_attempt_and_runtime_are_locked \
+            test_candidate_source_lock.CandidateSourceLockTests.test_final_refs_must_be_full_lowercase_commit_hashes \
+            test_candidate_source_lock.CandidateSourceLockTests.test_reissued_description_receipt_cannot_change_pinned_root \
+            test_candidate_source_lock.CandidateSourceLockTests.test_archive_mutation_prevents_isolation_and_success \
+            test_candidate_source_lock.CandidateSourceLockTests.test_scanner_requires_same_clean_deploy_source \
+            -v

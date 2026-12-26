@@ -488,7 +488,7 @@ class CandidateMetadataTests(unittest.TestCase):
 
     def helper_info(self):
         return {
-            "Path": "github.com/tden/tden-gateway/cmd/node-runtime-upgrade", "GoVersion": "go1.26.7",
+            "Path": "github.com/tden/tden-gateway/cmd/node-runtime-upgrade", "GoVersion": "go1.26.12",
             "Settings": [{"Key": key, "Value": value} for key, value in {
                 "GOOS": "linux", "GOARCH": "amd64", "CGO_ENABLED": "0", "vcs": "git",
                 "vcs.revision": "2" * 40, "vcs.modified": "false",
